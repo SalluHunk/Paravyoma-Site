@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { StructuredData } from "@/components/shared/structured-data";
+import { VoiceAssistant } from "@/components/shared/voice-assistant";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -93,6 +94,7 @@ export default function RootLayout({
           <main id="main">{children}</main>
           <SiteFooter />
         </ThemeProvider>
+        <VoiceAssistant />
         <Analytics />
       </body>
     </html>
