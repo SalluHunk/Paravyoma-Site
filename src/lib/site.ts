@@ -5,7 +5,7 @@
 export const siteConfig = {
   name: "Paravyoma Technologies",
   shortName: "Paravyoma",
-  url: "https://www.paravyoma.com",
+  url: "https://www.paravyomatech.com",
   tagline: "AI-assisted execution. Human-led strategy.",
   description:
     "Paravyoma Technologies is a solutions and technology partner that helps organizations streamline operations, automate workflows, and build scalable systems for sustainable growth. We sell business outcomes — not websites or apps.",
