@@ -10,6 +10,12 @@ export const siteConfig = {
   description:
     "Paravyoma Technologies is a solutions and technology partner that helps organizations streamline operations, automate workflows, and build scalable systems for sustainable growth. We sell business outcomes — not websites or apps.",
   email: "info@paravyomatech.com",
+  /** Paravyoma's WhatsApp Business number (answered by Tara, our AI assistant). */
+  whatsapp: {
+    number: "918090062211",
+    display: "+91 80900 62211",
+    greeting: "Hi Paravyoma, I'd like to talk about a project.",
+  },
   nav: [
     { label: "Home", href: "/" },
     {
