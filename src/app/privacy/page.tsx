@@ -36,6 +36,14 @@ const sections = [
     ],
   },
   {
+    heading: "WhatsApp messages and calls",
+    body: [
+      "If you tick \"OK to contact me on WhatsApp\" on our contact form, we use the number you give us to follow up on your enquiry on WhatsApp. The first message comes from Tara, Paravyoma's AI assistant, and asks whether you would like a call. We only call you on WhatsApp after you accept that request in WhatsApp itself.",
+      "We store your number, the wording you agreed to and the time you agreed, so we can show what you consented to. You can stop these messages at any time by replying STOP, by blocking our number, or by emailing us. Leaving the box unticked means we reply by email only.",
+      "WhatsApp messages and calls are carried by Meta's WhatsApp Business Platform and our voice assistant provider, ElevenLabs.",
+    ],
+  },
+  {
     heading: "Cookies and tracking",
     body: [
       "This site uses minimal, privacy-respecting analytics to understand aggregate traffic patterns. We do not use third-party advertising trackers or sell browsing data.",

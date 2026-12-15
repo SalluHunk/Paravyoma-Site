@@ -8,9 +8,11 @@ import {
   MapPin,
   Mail,
   Clock,
+  MessageCircle,
 } from "lucide-react";
 
 import { siteConfig } from "@/lib/site";
+import { whatsappChatUrl } from "@/lib/whatsapp";
 import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
 import { Container } from "@/components/shared/container";
@@ -156,6 +158,19 @@ export function ContactPageClient({ initialInquiry }: ContactPageClientProps) {
                         className="text-brand hover:underline"
                       >
                         {siteConfig.email}
+                      </a>
+                    </InfoRow>
+                    <InfoRow icon={MessageCircle} label="WhatsApp">
+                      <a
+                        href={whatsappChatUrl(
+                          siteConfig.whatsapp.number,
+                          siteConfig.whatsapp.greeting
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-brand hover:underline"
+                      >
+                        {siteConfig.whatsapp.display}
                       </a>
                     </InfoRow>
                     <InfoRow icon={Clock} label="Business hours">

@@ -8,6 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  WHATSAPP_CONSENT_TEXT,
+  WHATSAPP_CONSENT_VERSION,
+  normaliseWhatsAppNumber,
+} from "@/lib/whatsapp";
 
 export type InquiryType =
   | ""
@@ -28,12 +33,15 @@ interface ContactFormProps {
 interface FieldError {
   name?: string;
   email?: string;
+  phone?: string;
   message?: string;
 }
 
 function validate(fields: {
   name: string;
   email: string;
+  phone: string;
+  whatsappOptIn: boolean;
   message: string;
 }): FieldError {
   const errors: FieldError = {};
@@ -42,6 +50,15 @@ function validate(fields: {
     errors.email = "Email is required.";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
     errors.email = "Please enter a valid email address.";
+  }
+  if (fields.whatsappOptIn) {
+    if (!fields.phone.trim()) {
+      errors.phone = "Add your WhatsApp number so we can reach you there.";
+    } else if (!normaliseWhatsAppNumber(fields.phone)) {
+      errors.phone = "Please enter a valid number, with country code if outside India.";
+    }
+  } else if (fields.phone.trim() && !normaliseWhatsAppNumber(fields.phone)) {
+    errors.phone = "Please enter a valid number, with country code if outside India.";
   }
   if (!fields.message.trim()) errors.message = "Message is required.";
   return errors;
@@ -55,6 +72,8 @@ export function ContactForm({
   const [name, setName] = React.useState("");
   const [emailVal, setEmailVal] = React.useState("");
   const [org, setOrg] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [whatsappOptIn, setWhatsappOptIn] = React.useState(false);
   const [inquiry, setInquiry] = React.useState<InquiryType>(
     externalType ?? ""
   );
@@ -75,7 +94,7 @@ export function ContactForm({
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const errs = validate({ name, email: emailVal, message });
+    const errs = validate({ name, email: emailVal, phone, whatsappOptIn, message });
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
@@ -90,6 +109,11 @@ export function ContactForm({
           organisation: org,
           inquiryType: inquiry,
           message,
+          phone,
+          whatsappOptIn,
+          whatsappConsentText: whatsappOptIn ? WHATSAPP_CONSENT_TEXT : "",
+          whatsappConsentVersion: whatsappOptIn ? WHATSAPP_CONSENT_VERSION : "",
+          page: typeof window !== "undefined" ? window.location.pathname : "",
         }),
       });
 
@@ -116,7 +140,7 @@ export function ContactForm({
   function openMailto() {
     const subject = encodeURIComponent(inquiry || "General Inquiry");
     const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${emailVal}\nOrganisation: ${org || "—"}\nInquiry type: ${inquiry || "General"}\n\n${message}`
+      `Name: ${name}\nEmail: ${emailVal}\nPhone: ${phone || "—"}\nOK to contact on WhatsApp: ${whatsappOptIn ? "Yes" : "No"}\nOrganisation: ${org || "—"}\nInquiry type: ${inquiry || "General"}\n\n${message}`
     );
     window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
   }
@@ -129,7 +153,9 @@ export function ContactForm({
           Your message is on its way
         </h3>
         <p className="text-muted-foreground">
-          We&rsquo;ll be in touch within one business day.
+          {whatsappOptIn
+            ? "We\u2019ll be in touch within one business day. Tara, our AI assistant, will also send you a WhatsApp message."
+            : "We\u2019ll be in touch within one business day."}
         </p>
         <Button
           variant="secondary"
@@ -139,6 +165,8 @@ export function ContactForm({
             setName("");
             setEmailVal("");
             setOrg("");
+            setPhone("");
+            setWhatsappOptIn(false);
             setInquiry("");
             setMessage("");
             setErrors({});
@@ -198,6 +226,23 @@ export function ContactForm({
         />
       </Field>
 
+      <Field label="Phone / WhatsApp" error={errors.phone}>
+        <Input
+          id="contact-phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="+91 98765 43210 (optional)"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          aria-describedby={errors.phone ? "contact-phone-err" : undefined}
+          aria-invalid={!!errors.phone}
+        />
+        {errors.phone ? (
+          <FieldErrorText id="contact-phone-err">{errors.phone}</FieldErrorText>
+        ) : null}
+      </Field>
+
       <Field label="Inquiry type">
         <Select
           id="contact-inquiry-type"
@@ -228,6 +273,30 @@ export function ContactForm({
           <FieldErrorText id="contact-msg-err">{errors.message}</FieldErrorText>
         ) : null}
       </Field>
+
+      <label
+        htmlFor="contact-whatsapp-optin"
+        className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground"
+      >
+        <input
+          id="contact-whatsapp-optin"
+          type="checkbox"
+          checked={whatsappOptIn}
+          onChange={(e) => setWhatsappOptIn(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-brand"
+        />
+        <span>
+          <span className="font-medium text-foreground">
+            OK to contact me on WhatsApp about this enquiry.
+          </span>{" "}
+          Tara, Paravyoma&rsquo;s AI assistant, may message me and, if I accept
+          in WhatsApp, call me. I can reply STOP at any time. See our{" "}
+          <a href="/privacy" className="text-brand hover:underline">
+            privacy policy
+          </a>
+          .
+        </span>
+      </label>
 
       <Button type="submit" variant="brand" size="lg" className="w-full" disabled={submitting}>
         {submitting ? "Sending…" : "Send message"}
